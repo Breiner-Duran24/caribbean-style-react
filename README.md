@@ -32,7 +32,3 @@ docs/             esquema del trabajo (PDF)
 
 ## Qué incluye
 Inicio, servicios, reserva con validaciones, mi cita (con cancelación con motivo), reseñas, acceso del personal y listado de reservas del administrador (protegido por rol) y panel del barbero (agenda, servicios).
-
-
-
-
