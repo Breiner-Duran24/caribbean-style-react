@@ -7,7 +7,7 @@ vi.mock("../services/serviciosService", () => ({
   listarServicios: vi.fn().mockResolvedValue([{ id: 1, nombre: "Corte", precio: 20000, duracion_min: 30 }]),
   listarBarberos: vi.fn().mockResolvedValue([{ id: "b1", nombre: "Juan" }]),
 }));
-// Se simula solo la capa de red (supabase.rpc); citasService corre de verdad.
+// Se simula solo la capa de red (supabase.rpc); 
 const rpc = vi.fn();
 vi.mock("../lib/supabase", () => ({ supabase: { rpc: (...a) => rpc(...a) } }));
 import Reservar from "./Reservar";

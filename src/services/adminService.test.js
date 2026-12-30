@@ -23,35 +23,44 @@ beforeEach(() => { rpc.mockReset(); llamadas.length = 0; resultado = () => ({ da
 describe("adminService", () => {
   it("cancelarCita llama a admin_cancelar_cita con el motivo", async () => {
     rpc.mockResolvedValue({ error: null });
-    await admin.cancelarCita("c1", "Cliente no puede venir");
-    expect(rpc).toHaveBeenCalledWith("admin_cancelar_cita", { p_cita: "c1", p_motivo: "Cliente no puede venir" });
+    await admin.cancelarCita("cita-10", "Inconveniente laboral");
+    expect(rpc).toHaveBeenCalledWith("admin_cancelar_cita", { p_cita: "cita-10", p_motivo: "Inconveniente laboral" });
   });
   it("cancelarCita lanza el error del servidor", async () => {
-    rpc.mockResolvedValue({ error: { message: "x" } });
-    await expect(admin.cancelarCita("c1", "motivo largo")).rejects.toBeTruthy();
+    rpc.mockResolvedValue({ error: { message: "error_prueba" } });
+    await expect(admin.cancelarCita("cita-10", "Motivo valido de prueba")).rejects.toBeTruthy();
   });
   it("cambiarBarbero usa la función SQL admin_cambiar_barbero", async () => {
     rpc.mockResolvedValue({ error: null });
-    await admin.cambiarBarbero("c1", "b2");
-    expect(rpc).toHaveBeenCalledWith("admin_cambiar_barbero", { p_cita: "c1", p_barbero: "b2" });
+    await admin.cambiarBarbero("cita-10", "b-alejandro");
+    expect(rpc).toHaveBeenCalledWith("admin_cambiar_barbero", { p_cita: "cita-10", p_barbero: "b-alejandro" });
   });
   it("crearServicio inserta en la tabla servicios", async () => {
-    await admin.crearServicio({ nombre: "Barba", precio: 15000, duracion_min: 20 });
+    await admin.crearServicio({ nombre: "Perfilado de barba", precio: 18000, duracion_min: 25 });
     expect(llamadas[0].tabla).toBe("servicios");
-    expect(llamadas[0].pasos[0]).toEqual(["insert", { nombre: "Barba", precio: 15000, duracion_min: 20 }]);
+    expect(llamadas[0].pasos[0]).toEqual(["insert", { nombre: "Perfilado de barba", precio: 18000, duracion_min: 25 }]);
   });
   it("guardarServicio actualiza por id", async () => {
-    await admin.guardarServicio(3, { precio: 20000 });
-    expect(llamadas[0].pasos).toEqual([["update", { precio: 20000 }], ["eq", "id", 3]]);
+    await admin.guardarServicio(5, { precio: 22000 });
+    expect(llamadas[0].pasos).toEqual([["update", { precio: 22000 }], ["eq", "id", 5]]);
   });
   it("listarTodosBarberos une el correo de cada barbero", async () => {
-    resultado = (t) => t === "barberos" ? { data: [{ id: "b1", nombre: "Juan" }, { id: "b2", nombre: "Luis" }], error: null } : { data: [{ barbero_id: "b1", email: "j@x.co" }], error: null };
+    resultado = (t) =>
+      t === "barberos"
+        ? {
+            data: [
+              { id: "b1", nombre: "Breiner Duran" },
+              { id: "b2", nombre: "Alejandro Soto" },
+            ],
+            error: null,
+          }
+        : { data: [{ barbero_id: "b1", email: "breiner.duran@caribbean.co" }], error: null };
     const r = await admin.listarTodosBarberos();
-    expect(r.find((b) => b.id === "b1").email).toBe("j@x.co");
+    expect(r.find((b) => b.id === "b1").email).toBe("breiner.duran@caribbean.co");
     expect(r.find((b) => b.id === "b2").email).toBe("");
   });
   it("aprobarResena actualiza el campo aprobada", async () => {
-    await admin.aprobarResena("r1", true);
+    await admin.aprobarResena("res-04", true);
     expect(llamadas[0].pasos[0]).toEqual(["update", { aprobada: true }]);
   });
   it("mensajeAdmin traduce códigos de error", () => {
@@ -65,16 +74,32 @@ describe("adminService", () => {
 describe("adminService (etapa 2)", () => {
   it("crearCitaAdmin envía celular nulo si está vacío y el consentimiento", async () => {
     rpc.mockResolvedValue({ error: null });
-    await admin.crearCitaAdmin({ cliente: "Carlos", telefono: "", servicioId: 1, barberoId: "b1", fecha: "2026-12-30", hora: "10:00", acepta: false });
-    expect(rpc).toHaveBeenCalledWith("admin_crear_cita", expect.objectContaining({ p_telefono: null, p_acepta: false, p_barbero: "b1" }));
+    await admin.crearCitaAdmin({
+      cliente: "Diana Guapo",
+      telefono: "",
+      servicioId: 2,
+      barberoId: "b-breiner",
+      fecha: "2026-12-31",
+      hora: "14:00",
+      acepta: false,
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      "admin_crear_cita",
+      expect.objectContaining({ p_telefono: null, p_acepta: false, p_barbero: "b-breiner" })
+    );
   });
   it("reprogramarCita usa admin_reprogramar", async () => {
     rpc.mockResolvedValue({ error: null });
-    await admin.reprogramarCita("c1", "2026-12-30", "11:00");
-    expect(rpc).toHaveBeenCalledWith("admin_reprogramar", { p_cita: "c1", p_fecha: "2026-12-30", p_hora: "11:00" });
+    await admin.reprogramarCita("cita-10", "2026-12-31", "15:30");
+    expect(rpc).toHaveBeenCalledWith("admin_reprogramar", { p_cita: "cita-10", p_fecha: "2026-12-31", p_hora: "15:30" });
   });
   it("claveAleatoria cumple las reglas: 12 caracteres, letras y números", () => {
-    for (let i = 0; i < 20; i++) { const k = admin.claveAleatoria(); expect(k).toHaveLength(12); expect(k).toMatch(/[A-Za-z]/); expect(k).toMatch(/\d/); }
+    for (let i = 0; i < 20; i++) {
+      const k = admin.claveAleatoria();
+      expect(k).toHaveLength(12);
+      expect(k).toMatch(/[A-Za-z]/);
+      expect(k).toMatch(/\d/);
+    }
   });
   it("mensajeAdminCompleto traduce los errores del servidor", () => {
     expect(admin.mensajeAdminCompleto({ message: "solo_pendientes" })).toMatch(/pendientes/);
