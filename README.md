@@ -13,8 +13,8 @@ Sistema de reservas para la barbería.
 ```bash
 npm install      # solo la primera vez
 npm run dev      # abre http://localhost:5173
-npm test         # pruebas automatizadas
-npm run build    # compila para publicar (carpeta dist)
+npm test         # ejecuta pruebas automatizadas
+npm run build    # compila para publicar
 ```
 
 ## Estructura
