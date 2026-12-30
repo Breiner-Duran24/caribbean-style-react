@@ -5,7 +5,7 @@ import Boton from "./Boton";
 
 const compacto = "!mt-0 !px-4 !py-2";
 
-// Lista de citas del barbero. Si recibe "acciones", muestra los botones en las citas de hoy o anteriores.
+// Lista de citas del para ese día barbero. Si recibe "acciones", muestra los botones en las citas de hoy o anteriores.
 export default function ListaCitas({ citas, vacio, acciones }) {
   if (!citas.length) return <p className="text-neutral-600">{vacio}</p>;
   const hoy = hoyISO();
